@@ -20,7 +20,7 @@ detectrandommac="$(dmesg | grep 'generated random MAC address')"
 versi() {
 	# Fungsi versi aplikasi
 	# Tentukan versi dengan mengubah variabel "ver"
-	ver="3.2.9"
+	ver="3.3.0"
 }
 
 bantuan() {
@@ -316,12 +316,13 @@ generaterandommac() {
 	wandevice="$(ifstatus "$waninterface" | jsonfilter -e '@["device"]')"
 	# Dapatkan konfigurasi MAC address saat ini
 	wanmac="$(ifconfig "$wandevice" | grep "HWaddr" | awk '{print$5}')"
-	# Buat 2 karakter acak
-	randommac="$(head -2 /dev/urandom | tr -dc "0123456789ABCDEF" | head -c2)"
-	# Potong 2 karakter akhir di MAC lama, dan masukkan 2 karakter baru yang dibuat di atas
+	# Buat 2 pasang karakter acak
+	randommac1="$(head -2 /dev/urandom | tr -dc "0123456789ABCDEF" | head -c2)"
+	randommac2="$(head -2 /dev/urandom | tr -dc "0123456789ABCDEF" | head -c2)"
+	# Potong 5 karakter akhir di MAC lama, dan masukkan 2 pasang karakter baru yang dibuat di atas
 	# shellcheck disable=2116
 	# shellcheck disable=3057
-	newwanmac="$(echo "${wanmac::-2}""$randommac" | tr 'A-F' 'a-f')"
+	newwanmac="$(echo "${wanmac::-5}""$randommac1":"$randommac2" | tr 'A-F' 'a-f')"
 	
 	# Matikan interface terlebih dahulu
 	ifconfig "$wandevice" down
